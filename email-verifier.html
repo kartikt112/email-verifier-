@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bulk Email Verifier — Sterling Law Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0a1628;
+      --navy-light: #0f2140;
+      --gold: #c8a24e;
+      --gold-light: #d4b56a;
+      --gold-dark: #a8872f;
+      --white: #ffffff;
+      --off-white: #f8f7f4;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-900: #111827;
+      --green: #16a34a;
+      --green-light: #dcfce7;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --yellow: #f59e0b;
+      --yellow-light: #fef3c7;
+      --blue: #3b82f6;
+      --blue-light: #dbeafe;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--off-white);
+      color: var(--gray-900);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--navy);
+      padding: 20px 0;
+      border-bottom: 3px solid var(--gold);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      color: var(--white);
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+    .logo span { color: var(--gold); }
+    .header-badge {
+      background: rgba(200,162,78,0.15);
+      color: var(--gold);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(200,162,78,0.3);
+    }
+
+    /* ── Main Container ── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 12px;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--gray-500);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* ── Upload Zone ── */
+    .upload-zone {
+      background: var(--white);
+      border: 2px dashed var(--gray-200);
+      border-radius: 16px;
+      padding: 60px 40px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 32px;
+      position: relative;
+    }
+    .upload-zone:hover,
+    .upload-zone.drag-over {
+      border-color: var(--gold);
+      background: rgba(200,162,78,0.04);
+    }
+    .upload-zone.drag-over {
+      transform: scale(1.01);
+    }
+    .upload-icon {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .upload-icon svg { width: 32px; height: 32px; color: var(--white); }
+    .upload-zone h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .upload-zone p {
+      color: var(--gray-500);
+      font-size: 0.95rem;
+    }
+    .upload-zone .file-types {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--gray-500);
+    }
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .file-info {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: var(--gray-100);
+      padding: 12px 20px;
+      border-radius: 10px;
+      margin-top: 20px;
+      justify-content: center;
+    }
+    .file-info.show { display: flex; }
+    .file-info .name { font-weight: 600; color: var(--navy); }
+    .file-info .count { color: var(--gray-500); font-size: 0.9rem; }
+    .file-info .remove {
+      background: none;
+      border: none;
+      color: var(--red);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 0 4px;
+    }
+
+    /* ── Verify Button ── */
+    .verify-btn {
+      display: block;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto 40px;
+      padding: 16px 32px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: var(--white);
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Inter', sans-serif;
+    }
+    .verify-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(200,162,78,0.4);
+    }
+    .verify-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ── Progress ── */
+    .progress-section {
+      display: none;
+      margin-bottom: 32px;
+    }
+    .progress-section.show { display: block; }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      color: var(--gray-700);
+      font-weight: 600;
+    }
+    .progress-bar-outer {
+      height: 12px;
+      background: var(--gray-200);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .progress-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      border-radius: 6px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    /* ── Summary Cards ── */
+    .summary {
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .summary.show { display: grid; }
+    .stat-card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      border: 1px solid var(--gray-200);
+      transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); }
+    .stat-card .number {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-card .label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stat-card.total .number { color: var(--navy); }
+    .stat-card.total .label { color: var(--gray-500); }
+    .stat-card.valid .number { color: var(--green); }
+    .stat-card.valid .label { color: var(--green); }
+    .stat-card.invalid .number { color: var(--red); }
+    .stat-card.invalid .label { color: var(--red); }
+    .stat-card.risky .number { color: var(--yellow); }
+    .stat-card.risky .label { color: var(--yellow); }
+    .stat-card.typo .number { color: var(--blue); }
+    .stat-card.typo .label { color: var(--blue); }
+    .stat-card.unknown .number { color: var(--gray-500); }
+    .stat-card.unknown .label { color: var(--gray-500); }
+
+    /* ── Controls Bar ── */
+    .controls {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .controls.show { display: flex; }
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 8px 16px;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      background: var(--white);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      color: var(--gray-700);
+    }
+    .filter-btn:hover { border-color: var(--gold); }
+    .filter-btn.active {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+    .export-btn {
+      padding: 10px 20px;
+      background: var(--navy);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .export-btn:hover { background: var(--navy-light); }
+
+    /* ── Results Table ── */
+    .results-wrapper {
+      display: none;
+      background: var(--white);
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+    }
+    .results-wrapper.show { display: block; }
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .results-table thead {
+      background: var(--navy);
+      color: var(--white);
+    }
+    .results-table th {
+      padding: 14px 20px;
+      text-align: left;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .results-table td {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 0.9rem;
+    }
+    .results-table tbody tr:hover { background: var(--gray-100); }
+    .results-table tbody tr:last-child td { border-bottom: none; }
+
+    /* Status badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .badge.valid { background: var(--green-light); color: var(--green); }
+    .badge.invalid { background: var(--red-light); color: var(--red); }
+    .badge.risky { background: var(--yellow-light); color: var(--yellow); }
+    .badge.typo { background: var(--blue-light); color: var(--blue); }
+    .badge.unknown { background: var(--gray-100); color: var(--gray-500); }
+
+    .badge-icon { font-size: 0.9rem; }
+
+    .suggestion {
+      color: var(--blue);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    /* ── Pagination ── */
+    .pagination {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px;
+    }
+    .pagination.show { display: flex; }
+    .page-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      background: var(--white);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      color: var(--gray-700);
+    }
+    .page-btn:hover { border-color: var(--gold); }
+    .page-btn.active {
+      background: var(--gold);
+      color: var(--white);
+      border-color: var(--gold);
+    }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .page-info {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      margin: 0 8px;
+    }
+
+    /* ── Error ── */
+    .error-msg {
+      display: none;
+      background: var(--red-light);
+      color: var(--red);
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+    .error-msg.show { display: block; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 1.8rem; }
+      .upload-zone { padding: 40px 20px; }
+      .results-table th:nth-child(4),
+      .results-table td:nth-child(4) { display: none; }
+      .controls { flex-direction: column; align-items: stretch; }
+      .filter-group { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">Sterling <span>Law</span></div>
+      <div class="header-badge">Email Verification Tool</div>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Hero -->
+    <div class="hero">
+      <h1>Bulk Email Verifier</h1>
+      <p>Upload a CSV or TXT file with email addresses. We'll check syntax, detect disposable domains, suggest typo fixes, and verify DNS/MX records.</p>
+    </div>
+
+    <!-- Error message -->
+    <div class="error-msg" id="errorMsg"></div>
+
+    <!-- Upload Zone -->
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput" accept=".csv,.txt,.tsv">
+      <div class="upload-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+        </svg>
+      </div>
+      <h3>Drop your file here or click to browse</h3>
+      <p>We'll auto-detect the email column from your file</p>
+      <div class="file-types">Supports: CSV, TXT, TSV — unlimited emails</div>
+      <div class="file-info" id="fileInfo">
+        <span class="name" id="fileName"></span>
+        <span class="count" id="fileCount"></span>
+        <button class="remove" id="fileRemove" title="Remove file">✕</button>
+      </div>
+    </div>
+
+    <!-- Verify Button -->
+    <button class="verify-btn" id="verifyBtn" disabled>Verify Emails</button>
+
+    <!-- Progress -->
+    <div class="progress-section" id="progressSection">
+      <div class="progress-header">
+        <span id="progressLabel">Verifying emails...</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="progressBar"></div>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary" id="summary">
+      <div class="stat-card total">
+        <div class="number" id="statTotal">0</div>
+        <div class="label">Total</div>
+      </div>
+      <div class="stat-card valid">
+        <div class="number" id="statValid">0</div>
+        <div class="label">✅ Valid</div>
+      </div>
+      <div class="stat-card invalid">
+        <div class="number" id="statInvalid">0</div>
+        <div class="label">❌ Invalid</div>
+      </div>
+      <div class="stat-card risky">
+        <div class="number" id="statRisky">0</div>
+        <div class="label">⚠️ Risky</div>
+      </div>
+      <div class="stat-card typo">
+        <div class="number" id="statTypo">0</div>
+        <div class="label">💡 Typo</div>
+      </div>
+      <div class="stat-card unknown">
+        <div class="number" id="statUnknown">0</div>
+        <div class="label">❓ Unknown</div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls" id="controls">
+      <div class="filter-group">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="valid">✅ Valid</button>
+        <button class="filter-btn" data-filter="invalid">❌ Invalid</button>
+        <button class="filter-btn" data-filter="risky">⚠️ Risky</button>
+        <button class="filter-btn" data-filter="typo">💡 Typo</button>
+        <button class="filter-btn" data-filter="unknown">❓ Unknown</button>
+      </div>
+      <button class="export-btn" id="exportBtn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        Export CSV
+      </button>
+    </div>
+
+    <!-- Results Table -->
+    <div class="results-wrapper" id="resultsWrapper">
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+      <div class="pagination" id="pagination"></div>
+    </div>
+
+  </div>
+
+<script>
+(function() {
+  // ── State ──
+  let parsedEmails = [];
+  let allResults = [];
+  let filteredResults = [];
+  let currentFilter = 'all';
+  let currentPage = 1;
+  const PAGE_SIZE = 50;
+  const API_URL = '/api/verify-emails';
+  const BATCH_SIZE = 100; // emails per API call
+
+  // ── DOM ──
+  const $ = id => document.getElementById(id);
+  const uploadZone = $('uploadZone');
+  const fileInput = $('fileInput');
+  const fileInfo = $('fileInfo');
+  const fileName = $('fileName');
+  const fileCount = $('fileCount');
+  const fileRemove = $('fileRemove');
+  const verifyBtn = $('verifyBtn');
+  const progressSection = $('progressSection');
+  const progressLabel = $('progressLabel');
+  const progressPercent = $('progressPercent');
+  const progressBar = $('progressBar');
+  const summary = $('summary');
+  const controls = $('controls');
+  const resultsWrapper = $('resultsWrapper');
+  const resultsBody = $('resultsBody');
+  const pagination = $('pagination');
+  const exportBtn = $('exportBtn');
+  const errorMsg = $('errorMsg');
+
+  // ── Status config ──
+  const STATUS_CONFIG = {
+    valid:   { icon: '✅', label: 'Valid' },
+    invalid: { icon: '❌', label: 'Invalid' },
+    risky:   { icon: '⚠️', label: 'Risky' },
+    typo:    { icon: '💡', label: 'Typo' },
+    unknown: { icon: '❓', label: 'Unknown' },
+  };
+
+  // ── Helpers ──
+  function showError(msg) {
+    errorMsg.textContent = msg;
+    errorMsg.classList.add('show');
+    setTimeout(() => errorMsg.classList.remove('show'), 5000);
+  }
+
+  function parseEmailsFromText(text) {
+    // Try to parse CSV with headers first
+    const lines = text.split(/\r?\n/).filter(l => l.trim());
+    if (lines.length === 0) return [];
+
+    // Check if first line is a header with "email" column
+    const firstLine = lines[0].toLowerCase();
+    const separator = firstLine.includes('\t') ? '\t' : ',';
+    const headers = firstLine.split(separator).map(h => h.trim().replace(/"/g, ''));
+
+    const emailColIndex = headers.findIndex(h =>
+      /^e[-_]?mail/.test(h) || h === 'email_address' || h === 'emailaddress'
+    );
+
+    if (emailColIndex >= 0) {
+      // CSV with email column header
+      return lines.slice(1)
+        .map(line => {
+          const cols = line.split(separator).map(c => c.trim().replace(/"/g, ''));
+          return cols[emailColIndex];
+        })
+        .filter(e => e && e.includes('@'));
+    }
+
+    // No header — extract all email-like strings
+    const emailRegex = /[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g;
+    const emails = [];
+    for (const line of lines) {
+      const matches = line.match(emailRegex);
+      if (matches) emails.push(...matches);
+    }
+    return [...new Set(emails)]; // deduplicate
+  }
+
+  // ── File handling ──
+  function handleFile(file) {
+    if (!file) return;
+
+    const validTypes = ['.csv', '.txt', '.tsv'];
+    const ext = '.' + file.name.split('.').pop().toLowerCase();
+    if (!validTypes.includes(ext)) {
+      showError('Please upload a CSV, TXT, or TSV file.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      parsedEmails = parseEmailsFromText(e.target.result);
+
+      if (parsedEmails.length === 0) {
+        showError('No email addresses found in this file.');
+        return;
+      }
+      // No limit on email count
+
+      fileName.textContent = file.name;
+      fileCount.textContent = parsedEmails.length + ' emails found';
+      fileInfo.classList.add('show');
+      verifyBtn.disabled = false;
+    };
+    reader.readAsText(file);
+  }
+
+  fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+
+  // Drag & drop
+  uploadZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    uploadZone.classList.add('drag-over');
+  });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.classList.remove('drag-over');
+    if (e.dataTransfer.files.length) {
+      fileInput.files = e.dataTransfer.files;
+      handleFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  fileRemove.addEventListener('click', e => {
+    e.stopPropagation();
+    parsedEmails = [];
+    fileInput.value = '';
+    fileInfo.classList.remove('show');
+    verifyBtn.disabled = true;
+  });
+
+  // ── Verify ──
+  verifyBtn.addEventListener('click', async () => {
+    if (parsedEmails.length === 0) return;
+
+    // Reset UI
+    allResults = [];
+    verifyBtn.disabled = true;
+    verifyBtn.textContent = 'Verifying...';
+    progressSection.classList.add('show');
+    summary.classList.remove('show');
+    controls.classList.remove('show');
+    resultsWrapper.classList.remove('show');
+    errorMsg.classList.remove('show');
+
+    const total = parsedEmails.length;
+    let processed = 0;
+
+    try {
+      // Send in batches
+      for (let i = 0; i < total; i += BATCH_SIZE) {
+        const batch = parsedEmails.slice(i, i + BATCH_SIZE);
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ emails: batch })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ error: 'Server error' }));
+          throw new Error(err.error || 'Verification failed');
+        }
+
+        const data = await res.json();
+        allResults.push(...data.results);
+        processed += batch.length;
+
+        const pct = Math.round((processed / total) * 100);
+        progressBar.style.width = pct + '%';
+        progressPercent.textContent = pct + '%';
+        progressLabel.textContent = `Verified ${processed} of ${total} emails`;
+      }
+
+      // Show results
+      showResults();
+
+    } catch (err) {
+      showError(err.message || 'Something went wrong. Please try again.');
+    }
+
+    verifyBtn.textContent = 'Verify Emails';
+    verifyBtn.disabled = false;
+    progressSection.classList.remove('show');
+  });
+
+  // ── Show results ──
+  function showResults() {
+    // Summary
+    const counts = { total: allResults.length, valid: 0, invalid: 0, risky: 0, typo: 0, unknown: 0 };
+    allResults.forEach(r => { if (counts[r.status] !== undefined) counts[r.status]++; });
+
+    $('statTotal').textContent = counts.total;
+    $('statValid').textContent = counts.valid;
+    $('statInvalid').textContent = counts.invalid;
+    $('statRisky').textContent = counts.risky;
+    $('statTypo').textContent = counts.typo;
+    $('statUnknown').textContent = counts.unknown;
+
+    summary.classList.add('show');
+    controls.classList.add('show');
+    resultsWrapper.classList.add('show');
+
+    applyFilter('all');
+  }
+
+  // ── Filtering ──
+  function applyFilter(filter) {
+    currentFilter = filter;
+    currentPage = 1;
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === filter);
+    });
+
+    filteredResults = filter === 'all'
+      ? allResults
+      : allResults.filter(r => r.status === filter);
+
+    renderTable();
+  }
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+  });
+
+  // ── Table rendering ──
+  function renderTable() {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const pageData = filteredResults.slice(start, start + PAGE_SIZE);
+
+    resultsBody.innerHTML = pageData.map((r, i) => {
+      const cfg = STATUS_CONFIG[r.status] || STATUS_CONFIG.unknown;
+      const suggestionHtml = r.suggestion
+        ? `<br><span class="suggestion">→ Suggested: ${r.suggestion}</span>`
+        : '';
+
+      return `<tr>
+        <td>${start + i + 1}</td>
+        <td style="font-weight:500;word-break:break-all">${escapeHtml(r.email)}</td>
+        <td><span class="badge ${r.status}"><span class="badge-icon">${cfg.icon}</span>${cfg.label}</span></td>
+        <td>${escapeHtml(r.reason)}${suggestionHtml}</td>
+      </tr>`;
+    }).join('');
+
+    renderPagination();
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ── Pagination ──
+  function renderPagination() {
+    const totalPages = Math.ceil(filteredResults.length / PAGE_SIZE);
+    if (totalPages <= 1) {
+      pagination.classList.remove('show');
+      return;
+    }
+    pagination.classList.add('show');
+
+    let html = `<button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} data-page="${currentPage - 1}">‹</button>`;
+
+    for (let p = 1; p <= totalPages; p++) {
+      if (totalPages <= 7 || p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+        html += `<button class="page-btn ${p === currentPage ? 'active' : ''}" data-page="${p}">${p}</button>`;
+      } else if (Math.abs(p - currentPage) === 2) {
+        html += `<span class="page-info">…</span>`;
+      }
+    }
+
+    html += `<button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} data-page="${currentPage + 1}">›</button>`;
+
+    pagination.innerHTML = html;
+    pagination.querySelectorAll('.page-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = parseInt(btn.dataset.page);
+        if (p >= 1 && p <= totalPages) {
+          currentPage = p;
+          renderTable();
+          resultsWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  }
+
+  // ── Export CSV ──
+  exportBtn.addEventListener('click', () => {
+    if (filteredResults.length === 0) return;
+
+    const header = 'Email,Status,Reason,Suggestion';
+    const rows = filteredResults.map(r =>
+      `"${r.email}","${r.status}","${r.reason.replace(/"/g, '""')}","${r.suggestion || ''}"`
+    );
+    const csv = [header, ...rows].join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `email-verification-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+})();
+</script>
+
+</body>
+</html>
